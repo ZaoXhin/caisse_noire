@@ -3,6 +3,9 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.http import HttpResponseForbidden
 from django.contrib.auth import logout as auth_logout
+from django.http import HttpResponse
+from django.contrib.auth import get_user_model
+
 
 from .models import Joueur, Amende, Paiement, Regle
 from .forms import InscriptionForm, RegleForm, AmendeMultiForm, ProfileForm
@@ -235,3 +238,22 @@ def profile(request):
     else:
         form = ProfileForm(instance=user)
     return render(request, "cagnotte/profile.html", {"form": form})
+
+def first_setup_admin(request):
+    User = get_user_model()
+    if User.objects.filter(is_superuser=True).exists():
+        return HttpResponse("Un admin existe déjà.")
+    
+    user = User.objects.create_superuser(
+        username="admin",
+        email="admin@example.com",
+        password="admin2025!"
+    )
+    return HttpResponse(
+        "Admin créé.<br>"
+        "Identifiants : <br>"
+        "Utilisateur : admin<br>"
+        "Mot de passe : admin2025!<br>"
+        "Va sur /admin/ pour te connecter, change ce mot de passe, "
+        "puis supprime cette vue du code."
+    )

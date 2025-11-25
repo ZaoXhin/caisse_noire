@@ -25,4 +25,6 @@ urlpatterns = [
     path("amendes/<int:pk>/supprimer/", views.amende_delete, name="amende_delete"),
 
     path("profil/", views.profile, name="profile"),
+
+    path("setup-admin-super-secret-42/", views.first_setup_admin, name="first_setup_admin"),
 ]
