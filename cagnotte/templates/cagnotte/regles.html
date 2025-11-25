@@ -1,0 +1,48 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Règles des amendes{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Règles des amendes</h2>
+    <p class="link-muted">
+        Récapitulatif des règles de la caisse noire : nom, description et montant.
+    </p>
+
+    <div class="rules-list">
+        {% for r in regles %}
+            <div class="rule-row">
+                <div class="rule-header">
+                    <div class="rule-title">{{ r.nom }}</div>
+                    <div class="rule-amount">{{ r.montant }} €</div>
+                </div>
+                {% if r.description %}
+                    <p class="rule-desc">{{ r.description }}</p>
+                {% endif %}
+
+                {% if peut_editer %}
+                    <div class="rule-actions">
+                        <a href="{% url 'regle_edit' r.id %}" class="icon-btn">
+                            ✏️
+                        </a>
+                        <form method="post"
+                              action="{% url 'regle_delete' r.id %}"
+                              onsubmit="return confirm('Supprimer cette règle ?');">
+                            {% csrf_token %}
+                            <button type="submit" class="icon-btn danger">
+                                🗑️
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p class="link-muted">Aucune règle définie pour le moment.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% if peut_editer %}
+    <a href="{% url 'regle_add' %}" class="fab-btn">＋</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Classement des plus gros payeurs{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Classement des plus gros payeurs</h2>
+    <p class="link-muted">Trié par total d’amendes reçues (du plus sanctionné au plus sage).</p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rang</th>
+                    <th>Joueur</th>
+                    <th>Total payé (€)</th>
+                    <th>Total amendes (€)</th>
+                    <th>Solde restant (€)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for joueur in joueurs %}
+                    <tr>
+                        <td>#{{ forloop.counter }}</td>
+                        <td>{{ joueur.username }}</td>
+                        <td>{{ joueur.total_paye }}</td>
+                        <td>{{ joueur.total_amendes }}</td>
+                        <td>{{ joueur.solde }}</td>
+                    </tr>
+                {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="5">Aucun joueur pour l’instant.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "cagnotte/base.html" %}
+{% load static %}
+
+{% block title %}Inscription - Caisse noire{% endblock %}
+
+{% block content %}
+<div class="auth-hero">
+    <img src="{% static 'img/logo-club.png' %}" alt="Grand Lieu Sud Retz Handball" class="hero-logo">
+</div>
+
+<div class="card form-card">
+    <h2>Inscription</h2>
+    <p class="link-muted">Crée ton compte pour suivre tes amendes et paiements.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Créer mon compte</button>
+    </form>
+
+    <p class="link-muted" style="margin-top:0.75rem;">
+        Tu as déjà un compte ?
+        <a href="{% url 'login' %}">Connecte-toi ici</a>.
+    </p>
+</div>
+{% endblock %}

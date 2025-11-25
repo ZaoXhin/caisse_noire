@@ -1,0 +1,237 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
+from django.http import HttpResponseForbidden
+from django.contrib.auth import logout as auth_logout
+
+from .models import Joueur, Amende, Paiement, Regle
+from .forms import InscriptionForm, RegleForm, AmendeMultiForm, ProfileForm
+
+
+
+def classement_payeurs(request):
+    joueurs = Joueur.objects.all()
+    # On trie en fonction du total d'amendes reçues, du plus grand au plus petit
+    joueurs_tries = sorted(joueurs, key=lambda j: j.total_amendes, reverse=True)
+    return render(request, "cagnotte/classement.html", {"joueurs": joueurs_tries})
+
+@login_required
+def dashboard(request):
+    joueur = request.user  # utilisateur connecté
+
+    # Ses amendes et paiements
+    amendes = joueur.amendes.select_related("regle").order_by("-date")
+    paiements = joueur.paiements.order_by("-date")
+
+    context = {
+        "joueur": joueur,
+        "role": joueur.role,
+        "amendes": amendes,
+        "paiements": paiements,
+        "total_amendes": joueur.total_amendes,
+        "total_paye": joueur.total_paye,
+        "solde": joueur.solde,
+    }
+
+    # Infos en plus pour Balance et Admin
+    if joueur.role in ("BALANCE", "ADMIN"):
+        context["tous_les_joueurs"] = Joueur.objects.all()
+
+    # Infos globales pour Admin uniquement
+    if joueur.role == "ADMIN":
+        toutes_amendes = Amende.objects.all()
+        total_amendes_caisse = sum(a.montant() for a in toutes_amendes)
+        total_paiements_caisse = Paiement.objects.aggregate(
+            total=Sum("montant")
+        )["total"] or 0
+        context["total_caisse"] = total_amendes_caisse - total_paiements_caisse
+
+    return render(request, "cagnotte/dashboard.html", context)
+
+def signup(request):
+    if request.method == "POST":
+        form = InscriptionForm(request.POST)
+        if form.is_valid():
+            form.save()  # crée le joueur avec rôle JOUEUR
+            return redirect("login")  # ensuite il se connecte
+    else:
+        form = InscriptionForm()
+    return render(request, "cagnotte/signup.html", {"form": form})
+
+def logout_view(request):
+    auth_logout(request)
+    return redirect("login")
+
+def regles(request):
+    regles = Regle.objects.all().order_by("nom")
+    peut_editer = (
+        request.user.is_authenticated
+        and request.user.role in ("BALANCE", "ADMIN")
+    )
+    return render(
+        request,
+        "cagnotte/regles.html",
+        {"regles": regles, "peut_editer": peut_editer},
+    )
+
+
+def _verifier_balance_ou_admin(user):
+    return user.is_authenticated and user.role in ("BALANCE", "ADMIN")
+
+
+@login_required
+def regle_add(request):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+    if request.method == "POST":
+        form = RegleForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("regles")
+    else:
+        form = RegleForm()
+    return render(request, "cagnotte/regle_form.html", {"form": form, "mode": "add"})
+
+
+@login_required
+def regle_edit(request, pk):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+    regle = get_object_or_404(Regle, pk=pk)
+    if request.method == "POST":
+        form = RegleForm(request.POST, instance=regle)
+        if form.is_valid():
+            form.save()
+            return redirect("regles")
+    else:
+        form = RegleForm(instance=regle)
+    return render(
+        request,
+        "cagnotte/regle_form.html",
+        {"form": form, "mode": "edit", "regle": regle},
+    )
+
+
+@login_required
+def regle_delete(request, pk):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+    regle = get_object_or_404(Regle, pk=pk)
+    if request.method == "POST":
+        regle.delete()
+        return redirect("regles")
+    return render(
+        request,
+        "cagnotte/regle_delete_confirm.html",
+        {"regle": regle},
+    )
+
+def _verifier_balance_ou_admin(user):
+    return user.is_authenticated and user.role in ("BALANCE", "ADMIN")
+
+
+@login_required
+def amendes_list(request):
+    # historique de toutes les amendes, dernier d’abord
+    amendes = Amende.objects.select_related("joueur", "regle").order_by("-date", "-id")
+    peut_editer = _verifier_balance_ou_admin(request.user)
+    return render(
+        request,
+        "cagnotte/amendes.html",
+        {"amendes": amendes, "peut_editer": peut_editer},
+    )
+
+
+@login_required
+def amende_add(request):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+
+    if request.method == "POST":
+        form = AmendeMultiForm(request.POST)
+        if form.is_valid():
+            regle = form.cleaned_data["regle"]
+            joueurs = form.cleaned_data["joueurs"]
+            jour_match = form.cleaned_data["jour_match"]
+
+            # On crée une amende pour chaque joueur sélectionné
+            for joueur in joueurs:
+                Amende.objects.create(
+                    joueur=joueur,
+                    regle=regle,
+                    jour_match=jour_match,
+                )
+            return redirect("amendes_list")
+    else:
+        form = AmendeMultiForm()
+
+    return render(
+        request,
+        "cagnotte/amende_form.html",
+        {"form": form, "mode": "add"},
+    )
+
+
+@login_required
+def amende_edit(request, pk):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+
+    amende = get_object_or_404(Amende, pk=pk)
+
+    # On réutilise le formulaire, mais pour un seul joueur
+    if request.method == "POST":
+        # On triche un peu : joueur unique
+        data = request.POST.copy()
+        data.setlist("joueurs", [str(amende.joueur.id)])
+        form = AmendeMultiForm(data)
+        if form.is_valid():
+            regle = form.cleaned_data["regle"]
+            jour_match = form.cleaned_data["jour_match"]
+            amende.regle = regle
+            amende.jour_match = jour_match
+            amende.save()
+            return redirect("amendes_list")
+    else:
+        form = AmendeMultiForm(
+            initial={
+                "regle": amende.regle,
+                "joueurs": [amende.joueur],
+                "jour_match": amende.jour_match,
+            }
+        )
+
+    return render(
+        request,
+        "cagnotte/amende_form.html",
+        {"form": form, "mode": "edit", "amende": amende},
+    )
+
+
+@login_required
+def amende_delete(request, pk):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+
+    amende = get_object_or_404(Amende, pk=pk)
+    if request.method == "POST":
+        amende.delete()
+        return redirect("amendes_list")
+
+    return render(
+        request,
+        "cagnotte/amende_delete_confirm.html",
+        {"amende": amende},
+    )
+
+@login_required
+def profile(request):
+    user = request.user
+    if request.method == "POST":
+        form = ProfileForm(request.POST, instance=user)
+        if form.is_valid():
+            form.save()
+            return redirect("dashboard")
+    else:
+        form = ProfileForm(instance=user)
+    return render(request, "cagnotte/profile.html", {"form": form})

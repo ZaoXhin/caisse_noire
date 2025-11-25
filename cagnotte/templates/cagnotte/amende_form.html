@@ -1,0 +1,68 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Gestion amende{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h2>
+        {% if mode == "add" %}
+            Ajouter des amendes
+        {% else %}
+            Modifier l’amende
+        {% endif %}
+    </h2>
+
+    <p class="link-muted">
+        Choisis une règle, un ou plusieurs joueurs, puis indique si c’est un jour de match.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.regle.id_for_label }}">Règle</label>
+                {{ form.regle }}
+                {% if form.regle.errors %}
+                    <div class="alert-error">{{ form.regle.errors }}</div>
+                {% endif %}
+                <p class="helper-text">
+                    Le montant est automatiquement pris depuis la règle choisie
+                    (doublé en jour de match).
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.joueurs.id_for_label }}">Joueurs concernés</label>
+                {{ form.joueurs }}
+                {% if form.joueurs.errors %}
+                    <div class="alert-error">{{ form.joueurs.errors }}</div>
+                {% endif %}
+                <p class="helper-text">
+                    Sur ordinateur : Ctrl/Cmd + clic pour en sélectionner plusieurs.<br>
+                    Sur mobile : appuie sur un nom, puis re-ouvre la liste pour en ajouter d’autres.
+                </p>
+            </div>
+        </div>
+
+        <div class="toggle-row">
+            <div class="toggle-label">
+                <strong>Jour de match</strong><br>
+                <span class="helper-text">
+                    Si activé, l’amende est doublée pour chaque joueur.
+                </span>
+            </div>
+            <label class="toggle-switch">
+                {{ form.jour_match }}
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <div style="margin-top:1.1rem;">
+            <button type="submit" class="btn btn-primary">
+                {% if mode == "add" %}Créer les amendes{% else %}Enregistrer{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

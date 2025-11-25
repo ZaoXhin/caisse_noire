@@ -1,0 +1,59 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Historique des amendes{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Historique des amendes</h2>
+    <p class="link-muted">
+        Liste de toutes les amendes enregistrées, les plus récentes en premier.
+    </p>
+
+    {% if amendes %}
+        <div class="rules-list">
+            {% for a in amendes %}
+                <div class="amende-row">
+                    <div class="amende-header">
+                        <div class="amende-main">
+                            <strong>{{ a.joueur.username }}</strong>
+                            <span class="amende-meta">
+                                {{ a.date }} – Motif : {{ a.regle.nom }}
+                            </span>
+                            <div class="amende-tags">
+                                {% if a.jour_match %}
+                                    <span class="tag">Jour de match</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="amende-montant">
+                            {{ a.montant }} €
+                        </div>
+                    </div>
+
+                    {% if peut_editer %}
+                        <div class="rule-actions" style="margin-top:0.4rem;">
+                            <a href="{% url 'amende_edit' a.id %}" class="icon-btn">
+                                ✏️
+                            </a>
+                            <form method="post"
+                                  action="{% url 'amende_delete' a.id %}"
+                                  onsubmit="return confirm('Supprimer cette amende ?');">
+                                {% csrf_token %}
+                                <button type="submit" class="icon-btn danger">
+                                    🗑️
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="link-muted">Aucune amende enregistrée pour le moment.</p>
+    {% endif %}
+</div>
+
+{% if peut_editer %}
+    <a href="{% url 'amende_add' %}" class="fab-btn">＋</a>
+{% endif %}
+{% endblock %}

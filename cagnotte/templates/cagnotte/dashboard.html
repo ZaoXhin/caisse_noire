@@ -1,0 +1,130 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Mon espace - Caisse noire{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <h2>Mon récapitulatif</h2>
+    <div class="stat-grid">
+        <div class="stat">
+            <div class="stat-label">Total de mes amendes</div>
+            <div class="stat-value negative">{{ total_amendes }} €</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Total de mes paiements</div>
+            <div class="stat-value positive">{{ total_paye }} €</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Solde à payer</div>
+            <div class="stat-value {% if solde > 0 %}negative{% else %}positive{% endif %}">
+                {{ solde }} €
+            </div>
+        </div>
+    </div>
+    <p class="chip">
+        💡 Les montants de jour de match sont automatiquement doublés.
+    </p>
+</div>
+
+<div class="card">
+    <h3>Mes amendes</h3>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Règle</th>
+                    <th>Jour match</th>
+                    <th>Montant (€)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in amendes %}
+                    <tr>
+                        <td>{{ a.date }}</td>
+                        <td>{{ a.regle.nom }}</td>
+                        <td>{% if a.jour_match %}Oui{% else %}Non{% endif %}</td>
+                        <td>{{ a.montant }}</td>
+                    </tr>
+                {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="4">Aucune amende pour l’instant.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Mes paiements</h3>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Montant (€)</th>
+                    <th>Commentaire</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in paiements %}
+                    <tr>
+                        <td>{{ p.date }}</td>
+                        <td>{{ p.montant }}</td>
+                        <td>{{ p.commentaire }}</td>
+                    </tr>
+                {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="3">Aucun paiement enregistré.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if role == "BALANCE" or role == "ADMIN" %}
+    <div class="card">
+        <h3>Vue Balance / Admin : tous les joueurs</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Joueur</th>
+                        <th>Rôle</th>
+                        <th>Total amendes (€)</th>
+                        <th>Total payé (€)</th>
+                        <th>Solde (€)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j in tous_les_joueurs %}
+                        <tr>
+                            <td>{{ j.username }}</td>
+                            <td>{{ j.role }}</td>
+                            <td>{{ j.total_amendes }}</td>
+                            <td>{{ j.total_paye }}</td>
+                            <td>{{ j.solde }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="link-muted">L’ajout d’amendes / paiements se fait pour l’instant dans l’admin.</p>
+    </div>
+{% endif %}
+
+{% if role == "ADMIN" %}
+    <div class="card">
+        <h3>Vue Admin : caisse globale</h3>
+        <p>Montant actuel dans la caisse : <strong>{{ total_caisse }} €</strong></p>
+        <p class="link-muted">
+            Gestion avancée :
+            <a href="/admin/">ouvrir le panneau d’administration</a>.
+        </p>
+    </div>
+{% endif %}
+
+{% endblock %}

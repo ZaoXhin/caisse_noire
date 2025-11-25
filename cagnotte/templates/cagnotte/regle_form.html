@@ -1,0 +1,19 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Gestion règle{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h2>
+        {% if mode == "add" %}Ajouter une règle{% else %}Modifier la règle{% endif %}
+    </h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">
+            {% if mode == "add" %}Ajouter{% else %}Enregistrer{% endif %}
+        </button>
+    </form>
+</div>
+{% endblock %}

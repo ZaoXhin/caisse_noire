@@ -1,0 +1,32 @@
+{% extends "cagnotte/base.html" %}
+{% load static %}
+
+{% block title %}Connexion - Caisse noire{% endblock %}
+
+{% block content %}
+<div class="auth-hero">
+    <img src="{% static 'img/logo-club.png' %}" alt="Grand Lieu Sud Retz Handball" class="hero-logo">
+</div>
+
+<div class="card form-card">
+    <h2>Connexion</h2>
+    <p class="link-muted">Entre tes identifiants pour accéder à ta cagnotte.</p>
+
+    {% if form.errors %}
+        <div class="alert-error">
+            Identifiants incorrects. Vérifie ton pseudo et ton mot de passe.
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Se connecter</button>
+    </form>
+
+    <p class="link-muted" style="margin-top:0.75rem;">
+        Pas encore de compte ?
+        <a href="{% url 'signup' %}">Inscris-toi ici</a>.
+    </p>
+</div>
+{% endblock %}

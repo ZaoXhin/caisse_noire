@@ -1,0 +1,22 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h2>Mon profil</h2>
+    <p class="link-muted">
+        Modifie ton pseudo, ton nom et ton adresse e-mail.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </form>
+
+    <p class="link-muted" style="margin-top:0.75rem;">
+        Pour changer ton mot de passe, vois avec l’admin (ou on pourra ajouter une page spéciale plus tard 😉).
+    </p>
+</div>
+{% endblock %}
