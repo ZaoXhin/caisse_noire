@@ -1,0 +1,95 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Gestion des joueurs{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Gestion des joueurs</h2>
+    <p class="link-muted">
+        Liste des participants. Les balances peuvent promouvoir ou retirer des balances.
+        L’administrateur peut en plus supprimer des joueurs.
+    </p>
+
+    <div class="rules-list">
+        {% for j in joueurs %}
+            <div class="amende-row">
+                <div class="amende-header">
+                    <div class="amende-main">
+                        <strong>{{ j.username }}</strong>
+                        <span class="amende-meta">
+                            {{ j.first_name }} {{ j.last_name }} – {{ j.email|default:"" }}
+                        </span>
+                        <div class="amende-tags">
+                            <span class="tag">
+                                {% if j.role == "ADMIN" %}ADMIN
+                                {% elif j.role == "BALANCE" %}BALANCE
+                                {% else %}JOUEUR{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rule-actions" style="margin-top:0.4rem; gap:0.4rem;">
+                    {# Actions pour ADMIN #}
+                    {% if user.role == "ADMIN" %}
+                        {% if j.role != "ADMIN" %}
+                            {% if j.role != "BALANCE" %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ j.id }}">
+                                    <input type="hidden" name="action" value="set_balance">
+                                    <button type="submit" class="btn btn-secondary" style="padding:0.2rem 0.7rem;">
+                                        Rendre balance
+                                    </button>
+                                </form>
+                            {% else %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ j.id }}">
+                                    <input type="hidden" name="action" value="set_joueur">
+                                    <button type="submit" class="btn btn-secondary" style="padding:0.2rem 0.7rem;">
+                                        Rendre joueur
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                            <form method="post"
+                                  onsubmit="return confirm('Supprimer définitivement ce joueur ?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="user_id" value="{{ j.id }}">
+                                <input type="hidden" name="action" value="delete">
+                                <button type="submit" class="btn btn-secondary" style="padding:0.2rem 0.7rem; background:#7f1d1d;">
+                                    Supprimer
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% elif user.role == "BALANCE" %}
+                        {# Actions pour BALANCE #}
+                        {% if j.role == "JOUEUR" %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="user_id" value="{{ j.id }}">
+                                <input type="hidden" name="action" value="set_balance">
+                                <button type="submit" class="btn btn-secondary" style="padding:0.2rem 0.7rem;">
+                                    Rendre balance
+                                </button>
+                            </form>
+                        {% elif j.role == "BALANCE" and j.id == user.id %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="user_id" value="{{ j.id }}">
+                                <input type="hidden" name="action" value="set_joueur">
+                                <button type="submit" class="btn btn-secondary" style="padding:0.2rem 0.7rem;">
+                                    Ne plus être balance
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <p class="link-muted">Aucun joueur enregistré pour le moment.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{
+  "name": "Caisse noire GLSR",
+  "short_name": "Caisse GLSR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "/static/cagnotte/logo-club.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/cagnotte/logo-club.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

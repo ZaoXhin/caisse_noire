@@ -257,3 +257,53 @@ def first_setup_admin(request):
         "Va sur /admin/ pour te connecter, change ce mot de passe, "
         "puis supprime cette vue du code."
     )
+def _verifier_balance_ou_admin(user):
+    return user.is_authenticated and user.role in ("BALANCE", "ADMIN")
+
+@login_required
+def gestion_joueurs(request):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+
+    joueurs = Joueur.objects.all().order_by("username")
+    current = request.user
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        user_id = request.POST.get("user_id")
+
+        try:
+            cible = Joueur.objects.get(pk=user_id)
+        except Joueur.DoesNotExist:
+            return redirect("gestion_joueurs")
+
+        # BALANCE et ADMIN peuvent changer des rôles, mais une BALANCE ne touche
+        # pas aux admins.
+        if action == "set_balance":
+            if current.role == "ADMIN" or (current.role == "BALANCE" and cible.role != "ADMIN"):
+                cible.role = "BALANCE"
+                cible.save()
+
+        elif action == "set_joueur":
+            # une balance peut se retirer elle-même ou ramener un autre joueur balance à joueur
+            if current.role == "ADMIN" or (current.role == "BALANCE" and cible.role != "ADMIN"):
+                # on évite juste de retirer le dernier admin éventuel, au cas où
+                if not (cible.role == "ADMIN" and Joueur.objects.filter(role="ADMIN").count() <= 1):
+                    cible.role = "JOUEUR"
+                    cible.save()
+
+        elif action == "delete" and current.role == "ADMIN":
+            # l'admin peut supprimer, sauf lui-même par sécurité
+            if cible != current:
+                cible.delete()
+
+        return redirect("gestion_joueurs")
+
+    return render(
+        request,
+        "cagnotte/joueurs.html",
+        {
+            "joueurs": joueurs,
+            "user": current,
+        },
+    )

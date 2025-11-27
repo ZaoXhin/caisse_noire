@@ -5,6 +5,11 @@
     <meta charset="UTF-8">
     <title>{% block title %}Caisse noire{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#0ea5e9">
+    <link rel="icon" href="{% static 'img/logo-club.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/logo-club.png' %}">
+
     <style>
         :root {
             /* Palette inspirée du logo */
@@ -623,8 +628,39 @@
     height: auto;
     filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.8));
 }
+
+.mini-card {
+    background: rgba(15, 23, 42, 0.85);
+    border-radius: 0.9rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    min-width: 180px;
+}
+
+.mini-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+}
+
+.mini-value {
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
     </style>
 </head>
+<script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+            navigator.serviceWorker.register("/service-worker.js")
+                .catch(function (error) {
+                    console.error("Service worker registration failed:", error);
+                });
+        });
+    }
+</script>
+
 <body>
     <div class="app-shell">
         <header class="app-header">
@@ -659,6 +695,9 @@
                 <a href="{% url 'regles' %}" class="nav-link {% if request.resolver_match.url_name == 'regles' %}nav-primary{% else %}nav-ghost{% endif %}">Règles</a>
                 <a href="{% url 'amendes_list' %}" class="nav-link {% if request.resolver_match.url_name in 'amendes_list amende_add amende_edit' %}nav-primary{% else %}nav-ghost{% endif %}">Amendes</a>
                 <a href="{% url 'classement_payeurs' %}" class="nav-link {% if request.resolver_match.url_name == 'classement_payeurs' %}nav-primary{% else %}nav-ghost{% endif %}">Classement</a>
+            {% if user.role == "BALANCE" or user.role == "ADMIN" %}
+                <a href="{% url 'gestion_joueurs' %}" class="nav-link {% if request.resolver_match.url_name == 'gestion_joueurs' %}nav-primary{% else %}nav-ghost{% endif %}">Joueurs</a>
+            {% endif %}
             {% else %}
                 <a href="{% url 'login' %}" class="nav-link nav-primary">Connexion</a>
                 <a href="{% url 'signup' %}" class="nav-link nav-ghost">Inscription</a>

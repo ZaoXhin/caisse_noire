@@ -1,6 +1,7 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
@@ -27,4 +28,8 @@ urlpatterns = [
     path("profil/", views.profile, name="profile"),
 
     path("setup-admin-super-secret-42/", views.first_setup_admin, name="first_setup_admin"),
+
+    path("joueurs/", views.gestion_joueurs, name="gestion_joueurs"),
+
+    path("service-worker.js", TemplateView.as_view(template_name="cagnotte/service-worker.js", content_type="application/javascript"), name="service_worker",),
 ]

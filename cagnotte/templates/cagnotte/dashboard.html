@@ -4,6 +4,31 @@
 
 {% block content %}
 
+<div class="card" style="margin-bottom: 1.5rem;">
+    <h2>Mon résumé d’amendes</h2>
+    <p class="link-muted">
+        Montants cumulés depuis le début de la saison.
+    </p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-top:0.8rem;">
+        <div class="mini-card">
+            <div class="mini-label">Total des amendes reçues</div>
+            <div class="mini-value">{{ total_amendes|floatformat:2 }} €</div>
+        </div>
+
+        <div class="mini-card">
+            <div class="mini-label">Total déjà payé</div>
+            <div class="mini-value">{{ total_paye|floatformat:2 }} €</div>
+        </div>
+
+        <div class="mini-card">
+            <div class="mini-label">Reste à payer</div>
+            <div class="mini-value" style="color:#f97373;">
+                {{ solde|floatformat:2 }} €
+            </div>
+        </div>
+    </div>
+</div>
 <div class="card">
     <h2>Mon récapitulatif</h2>
     <div class="stat-grid">
