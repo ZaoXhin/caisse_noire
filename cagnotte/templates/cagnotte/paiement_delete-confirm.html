@@ -1,0 +1,20 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Supprimer le paiement{% endblock %}
+
+{% block content %}
+<div class="card card-danger">
+    <h2>Supprimer ce paiement ?</h2>
+    <p>
+        Tu es sur le point de supprimer le paiement de
+        <strong>{{ paiement.joueur.username }}</strong>
+        d’un montant de <strong>{{ paiement.montant }} €</strong>
+        du {{ paiement.date|date:"d/m/Y" }}.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn-danger">Oui, supprimer</button>
+        <a href="{% url 'paiements_list' %}" class="btn-ghost">Annuler</a>
+    </form>
+</div>
+{% endblock %}

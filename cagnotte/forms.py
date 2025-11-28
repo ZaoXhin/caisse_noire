@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from .models import Joueur, Regle
+from .models import Joueur, Regle, Paiement
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 
 class InscriptionForm(UserCreationForm):
@@ -59,3 +61,42 @@ class ProfileForm(forms.ModelForm):
             "email": "Adresse e-mail",
         }
 
+class FirstPasswordChangeForm(forms.Form):
+    new_password1 = forms.CharField(
+        label="Nouveau mot de passe",
+        widget=forms.PasswordInput(attrs={"class": "input"}),
+    )
+    new_password2 = forms.CharField(
+        label="Confirmer le mot de passe",
+        widget=forms.PasswordInput(attrs={"class": "input"}),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        p1 = cleaned_data.get("new_password1")
+        p2 = cleaned_data.get("new_password2")
+
+        if p1 and p2 and p1 != p2:
+            raise ValidationError("Les deux mots de passe ne correspondent pas.")
+
+        # validations Django (longueur, simplicité, etc.)
+        if p1:
+            validate_password(p1)
+
+        return cleaned_data
+    
+class PaiementForm(forms.ModelForm):
+    class Meta:
+        model = Paiement
+        fields = ["joueur", "montant", "commentaire" ]
+        widgets = {
+            "joueur": forms.Select(attrs={"class": "input"}),
+            "montant": forms.NumberInput(attrs={"class": "input", "step": "0.01"}),
+            "date": forms.DateInput(attrs={"type": "date", "class": "input"}),
+        }
+        labels = {
+            "joueur": "Joueur",
+            "montant": "Montant payé (€)",
+            "date": "Date du paiement",
+        }
+    

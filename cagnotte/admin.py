@@ -22,13 +22,8 @@ class PaiementAdmin(admin.ModelAdmin):
 
 @admin.register(Joueur)
 class JoueurAdmin(UserAdmin):
-    # On reprend la config par défaut de Django pour les users
     fieldsets = UserAdmin.fieldsets + (
-        ("Rôle", {"fields": ("role",)}),
-    )
-    add_fieldsets = UserAdmin.add_fieldsets + (
-        ("Rôle", {"fields": ("role",)}),
+        ("Rôle et statut", {"fields": ("role", "must_change_password")}),
     )
 
-    list_display = ("username", "email", "role", "total_amendes", "total_paye", "solde", "is_active")
-    list_filter = ("role", "is_active")
+    list_display = ("username", "first_name", "last_name", "role", "must_change_password")

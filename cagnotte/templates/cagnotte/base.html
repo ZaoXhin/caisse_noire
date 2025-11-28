@@ -326,24 +326,23 @@
     margin-top: 0.3rem;
 }
 
+.form-card input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.6);
+}
 
-        .form-card input:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.6);
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.35rem;
-            padding: 0.55rem 1rem;
-            border-radius: 999px;
-            border: none;
-            cursor: pointer;
-            font-size: 0.9rem;
-        }
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
 
         .btn-primary {
             background: linear-gradient(135deg, var(--accent), #4f46e5);
@@ -550,6 +549,36 @@
     margin-top: 0.3rem;
 }
 
+.paiement-row {
+    padding: 0.75rem 0.8rem;
+    border-radius: 14px;
+    background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), rgba(15, 23, 42, 0.9));
+    border: 1px solid rgba(51, 65, 85, 0.9);
+    margin-bottom: 0.6rem;
+}
+
+.paiement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.paiement-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.paiement-meta {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.paiement-montant {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
 .tag {
     font-size: 0.7rem;
     padding: 0.1rem 0.5rem;
@@ -688,21 +717,55 @@
                 </div>
             {% endif %}
         </header>
+<nav class="nav-main">
+    {# Utilisateur connecté ? #}
+    {% if user.is_authenticated %}
 
-        <nav class="nav-main">
-            {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}nav-primary{% else %}nav-ghost{% endif %}">Mon espace</a>
-                <a href="{% url 'regles' %}" class="nav-link {% if request.resolver_match.url_name == 'regles' %}nav-primary{% else %}nav-ghost{% endif %}">Règles</a>
-                <a href="{% url 'amendes_list' %}" class="nav-link {% if request.resolver_match.url_name in 'amendes_list amende_add amende_edit' %}nav-primary{% else %}nav-ghost{% endif %}">Amendes</a>
-                <a href="{% url 'classement_payeurs' %}" class="nav-link {% if request.resolver_match.url_name == 'classement_payeurs' %}nav-primary{% else %}nav-ghost{% endif %}">Classement</a>
+        {# Il doit encore changer son mot de passe ? #}
+        {% if user.must_change_password %}
+            {# On bloque la navigation, juste un label #}
+            <span class="nav-link nav-primary">Changement de mot de passe</span>
+
+        {% else %}
+            {# Navigation normale #}
+            <a href="{% url 'dashboard' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}nav-primary{% else %}nav-ghost{% endif %}">
+                Mon espace
+            </a>
+
+            <a href="{% url 'regles' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'regles' %}nav-primary{% else %}nav-ghost{% endif %}">
+                Règles
+            </a>
+
+            <a href="{% url 'amendes_list' %}"
+                class="nav-link {% if request.resolver_match.url_name in 'amendes_list amende_add amende_edit' %}nav-primary{% else %}nav-ghost{% endif %}">
+                Amendes
+            </a>
+
+            <a href="{% url 'classement_payeurs' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'classement_payeurs' %}nav-primary{% else %}nav-ghost{% endif %}">
+                Classement
+            </a>
+
             {% if user.role == "BALANCE" or user.role == "ADMIN" %}
-                <a href="{% url 'gestion_joueurs' %}" class="nav-link {% if request.resolver_match.url_name == 'gestion_joueurs' %}nav-primary{% else %}nav-ghost{% endif %}">Joueurs</a>
+                <a href="{% url 'gestion_joueurs' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'gestion_joueurs' %}nav-primary{% else %}nav-ghost{% endif %}">
+                    Joueurs
+                </a>
+                <a href="{% url 'paiement_list' %}"
+                    class="nav-link {% if request.resolver_match.url_name in 'paiements_list paiement_add paiement_edit' %}nav-primary{% else %}nav-ghost{% endif %}">
+                    Paiements
+                </a>
             {% endif %}
-            {% else %}
-                <a href="{% url 'login' %}" class="nav-link nav-primary">Connexion</a>
-                <a href="{% url 'signup' %}" class="nav-link nav-ghost">Inscription</a>
-            {% endif %}
-        </nav>
+        {% endif %}
+
+    {% else %}
+        {# Pas connecté #}
+        <a href="{% url 'login' %}" class="nav-link nav-primary">Connexion</a>
+    {% endif %}
+</nav>
+
 
         {% block content %}{% endblock %}
     </div>

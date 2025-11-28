@@ -21,6 +21,8 @@ class Joueur(AbstractUser):
 
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='JOUEUR')
 
+    must_change_password = models.BooleanField(default=False, verbose_name="Doit changer son mot de passe",)
+
     @property
     def total_amendes(self):
         # somme de toutes ses amendes

@@ -1,0 +1,55 @@
+{% extends "cagnotte/base.html" %}
+
+{% block title %}Historique des paiements{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Paiements enregistrés</h2>
+    <p class="link-muted">
+        Liste de tout les paiements enregistrés, les plus récents en premier.
+    </p>
+
+   {% if paiements %}
+        <div class="rules-list">
+            {% for a in paiements %}
+                <div class="paiement-row">
+                    <div class="paiement-header">
+                        <div class="paiement-main">
+                            <strong>{{ a.joueur.username }}</strong>
+                            <span class="paiement-meta">
+                                {{ a.date }}
+                            </span>
+                            </div>
+                        </div>
+                        <div class="paiement-montant">
+                            {{ a.montant }} €
+                        </div>
+                    </div>
+
+                    {% if peut_editer %}
+                        <div class="rule-actions" style="margin-top:0.4rem;">
+                            <a href="{% url 'paiement_edit' a.id %}" class="icon-btn">
+                                ✏️
+                            </a>
+                            <form method="post"
+                                  action="{% url 'paiement_delete' a.id %}"
+                                  onsubmit="return confirm('Supprimer ce paiement ?');">
+                                {% csrf_token %}
+                                <button type="submit" class="icon-btn danger">
+                                    🗑️
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="link-muted">Aucun paiement enregistré pour le moment.</p>
+    {% endif %}
+</div>
+
+{% if peut_editer %}
+    <a href="{% url 'paiement_add' %}" class="fab-btn">＋</a>
+{% endif %}
+{% endblock %}

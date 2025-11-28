@@ -1,0 +1,46 @@
+{% extends "cagnotte/base.html" %}
+
+{% block content %}
+<div class="page-section">
+    <div class="card card-xl">
+        <div class="card-header">
+            <h1 class="page-title">Ajouter un paiement</h1>
+            <p class="page-subtitle">
+                Enregistre un règlement pour mettre à jour la caisse.
+            </p>
+        </div>
+
+        <form method="post" class="form-layout">
+            {% csrf_token %}
+
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label for="{{ form.joueur.id_for_label }}" class="form-label">Joueur</label>
+                    {{ form.joueur }}
+                </div>
+
+                <div class="form-field">
+                    <label for="{{ form.montant.id_for_label }}" class="form-label">
+                        Montant payé (€)
+                    </label>
+                    {{ form.montant }}
+                </div>
+            </div>
+
+            {% if form.commentaire %}
+            <div class="form-field">
+                <label for="{{ form.commentaire.id_for_label }}" class="form-label">
+                    Commentaire (facultatif)
+                </label>
+                {{ form.commentaire }}
+            </div>
+            {% endif %}
+
+            <div class="form-actions">
+                <a href="{% url 'amendes_list' %}" class="btn btn-ghost">Annuler</a>
+                <button type="submit" class="btn btn-primary">Enregistrer le paiement</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

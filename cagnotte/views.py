@@ -5,10 +5,14 @@ from django.http import HttpResponseForbidden
 from django.contrib.auth import logout as auth_logout
 from django.http import HttpResponse
 from django.contrib.auth import get_user_model
+from django.contrib.auth import update_session_auth_hash
+from django.contrib import messages
+from django.urls import reverse_lazy
+from django.contrib.auth.views import LoginView
 
 
 from .models import Joueur, Amende, Paiement, Regle
-from .forms import InscriptionForm, RegleForm, AmendeMultiForm, ProfileForm
+from .forms import RegleForm, AmendeMultiForm, ProfileForm, FirstPasswordChangeForm, PaiementForm
 
 
 
@@ -50,16 +54,6 @@ def dashboard(request):
         context["total_caisse"] = total_amendes_caisse - total_paiements_caisse
 
     return render(request, "cagnotte/dashboard.html", context)
-
-def signup(request):
-    if request.method == "POST":
-        form = InscriptionForm(request.POST)
-        if form.is_valid():
-            form.save()  # crée le joueur avec rôle JOUEUR
-            return redirect("login")  # ensuite il se connecte
-    else:
-        form = InscriptionForm()
-    return render(request, "cagnotte/signup.html", {"form": form})
 
 def logout_view(request):
     auth_logout(request)
@@ -227,6 +221,8 @@ def amende_delete(request, pk):
         {"amende": amende},
     )
 
+ # --- CONNEXION ---
+
 @login_required
 def profile(request):
     user = request.user
@@ -306,4 +302,114 @@ def gestion_joueurs(request):
             "joueurs": joueurs,
             "user": current,
         },
+    )
+
+class CustomLoginView(LoginView):
+    template_name = "cagnotte/login.html"
+
+    def get_success_url(self):
+        user = self.request.user
+        if getattr(user, "must_change_password", False):
+            return reverse_lazy("first_password_change")
+        return super().get_success_url()
+
+@login_required
+def first_password_change(request):
+    user = request.user
+
+    # S'il a déjà changé son mot de passe, on le renvoie au dashboard
+    if not getattr(user, "must_change_password", False):
+        return redirect("dashboard")
+
+    if request.method == "POST":
+        form = FirstPasswordChangeForm(request.POST)
+        if form.is_valid():
+            new_password = form.cleaned_data["new_password1"]
+            user.set_password(new_password)
+            user.must_change_password = False
+            user.save()
+
+            # on garde la session ouverte
+            update_session_auth_hash(request, user)
+            messages.success(request, "Ton mot de passe a bien été mis à jour.")
+            return redirect("dashboard")
+    else:
+        form = FirstPasswordChangeForm()
+
+    return render(
+        request,
+        "cagnotte/first_password_change.html",
+        {"form": form},
+    )
+
+# --- PAIEMENTS ---
+
+@login_required
+def paiement_list(request):
+    # historique de tous les paiements, dernier d’abord
+    paiements = Paiement.objects.select_related("joueur").order_by("-date", "-id")
+    peut_editer = _verifier_balance_ou_admin(request.user)
+    return render(
+        request,
+        "cagnotte/paiements.html",
+        {"paiements": paiements, "peut_editer": peut_editer},
+    )
+
+
+@login_required
+def paiement_add(request):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+
+    if request.method == "POST":
+        form = PaiementForm(request.POST)
+        if form.is_valid():
+            form.save()  # crée directement l'objet Paiement
+            return redirect("paiement_list")
+    else:
+        form = PaiementForm()
+
+    return render(
+        request,
+        "cagnotte/paiement_form.html",
+        {"form": form, "mode": "add"},
+    )
+
+
+@login_required
+def paiement_edit(request, pk):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+
+    paiement = get_object_or_404(Paiement, pk=pk)
+
+    if request.method == "POST":
+        form = PaiementForm(request.POST, instance=paiement)
+        if form.is_valid():
+            form.save()
+            return redirect("paiement_list")
+    else:
+        form = PaiementForm(instance=paiement)
+
+    return render(
+        request,
+        "cagnotte/paiement_form.html",
+        {"form": form, "mode": "edit", "paiement": paiement},
+    )
+
+
+@login_required
+def paiement_delete(request, pk):
+    if not _verifier_balance_ou_admin(request.user):
+        return HttpResponseForbidden("Accès réservé aux balances / admins.")
+
+    paiement = get_object_or_404(Paiement, pk=pk)
+    if request.method == "POST":
+        paiement.delete()
+        return redirect("paiement_list")
+
+    return render(
+        request,
+        "cagnotte/paiement_delete_confirm.html",
+        {"paiement": paiement},
     )
